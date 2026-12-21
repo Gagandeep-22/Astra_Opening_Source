@@ -44,7 +44,7 @@ for(let i=0;i<Math.ceil(end*24);i++){
  star(X+Math.cos(angle)*r,Y+Math.sin(angle)*r*.86,14*k,j%2?'#a750e7':'white')}
  if(rev>0&&rev<1){let y=Y-215+430*rev;g.shadowColor='#b33bff';g.shadowBlur=23;oval(X,y,232,6,'white');g.shadowBlur=0}}
  g.restore()
- if(t>=a-.1&&t<b-.22)bubble('Zeno, what can Astra 6.3 actually do?',510,106,0,t-a+.1)
+ if(t>=a-.1&&t<b-.22)bubble('Zeno, what did Astra 6.3 help us build?',510,106,0,t-a+.1)
  else if(t>=b-.08&&t<hit-.36)bubble('Well, for starters…',810,105,1,t-b+.08)
  else if(t>=hit-.36&&t<turn+.35)bubble('This!',820,105,1,t-hit+.36)
  else if(t>=wait-.07&&t<side)bubble('Wait…',392,88,0,t-wait+.07)

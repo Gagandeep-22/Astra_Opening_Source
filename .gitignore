@@ -1,0 +1,14 @@
+environment/
+.env
+.env.*
+!.env.example
+voices/
+node_modules/
+.venv/
+__pycache__/
+*.tmp.wav
+*.mp4
+
+/mix.wav
+/timing.json
+/scratch_audio/*.tmp.wav

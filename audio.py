@@ -1,28 +1,39 @@
+import hashlib
 from pathlib import Path
 import subprocess as sp,os,sys,json,wave
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 S=48000
-lines=[('Achird','Zeno, what can Astra six point three actually do?'),('Leda','Well, for starters... this!'),('Achird','Wait...'),('Achird','You have a SIDE?!')]
+lines=[('Achird','Zeno, what did Astra six point three help us build?'),('Leda','Well, for starters... this!'),('Achird','Wait...'),('Achird','You have a SIDE?!')]
 official='--gemini' in sys.argv
 root=Path('voices' if official else 'scratch_audio')
 root.mkdir(exist_ok=True)
 clips=[]
 for i,(voice,line) in enumerate(lines):
- p=root/f'{i}.wav'
+ style=['Youthful, conversational and sincerely curious','Playful and confident, take a beat before this','Caught completely off guard','Incredulous, amused, emphasize side'][i]
+ model='gemini-3.1-flash-tts-preview'
+ speaker='slt' if voice=='Leda' else 'rms'
+ spoken=line.replace('... this!', '. This!').replace('Wait...', 'Wait!').replace('SIDE?!','side?')
+ settings=[model,voice,line,style] if official else ['flite',speaker,spoken]
+ token=hashlib.sha256(json.dumps(settings).encode()).hexdigest()[:20]
+ p=root/f'{token}.wav'
+ temp=p.with_suffix('.tmp.wav')
+ print('Final' if official else 'Draft',i,'cached' if p.is_file() else 'generating',p)
  if not p.exists():
   if official:
    from google import genai
    from google.genai import types
    client=genai.Client(api_key=os.environ['GEMINI_API_KEY'])
-   style=['Youthful, conversational and sincerely curious','Playful and confident, take a beat before this','Caught completely off guard','Incredulous, amused, emphasize side'][i]
-   r=client.models.generate_content(model='gemini-3.1-flash-tts-preview',contents=style+'. Say only the following line: '+line,config=types.GenerateContentConfig(response_modalities=['AUDIO'],speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)))))
+   r=client.models.generate_content(model=model,contents=style+'. Say only the following line: '+line,config=types.GenerateContentConfig(response_modalities=['AUDIO'],speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice)))))
    raw=r.candidates[0].content.parts[0].inline_data.data
-   with wave.open(str(p),'wb') as w:w.setparams((1,2,24000,0,'NONE',''));w.writeframes(raw)
+   with wave.open(str(temp),'wb') as w:w.setparams((1,2,24000,0,'NONE',''));w.writeframes(raw)
   else:
-   t=['Zeno, what can Astra six point three actually do?','Well, for starters. This!','Wait!','You have a side?'][i]
-   sp.run(['ffmpeg','-loglevel','error','-f','lavfi','-i',f"flite=text='{t}':voice="+('slt' if i==1 else 'rms'),str(p)],check=True)
+   source=root/'line.txt'
+   source.write_text(spoken,encoding='utf8')
+   sp.run(['ffmpeg','-y','-loglevel','error','-f','lavfi','-i',f"flite=textfile={source.as_posix()}:voice={speaker}",str(temp)],check=True)
+   source.unlink()
+  temp.replace(p)
  sr,x=wavfile.read(p);x=resample_poly(x.astype(float),S,sr);x/=max(abs(x))
  ix=np.where(abs(x)>.014)[0];x=x[max(0,ix[0]-1800):ix[-1]+2400];clips.append(x*.64)
 d=[len(x)/S for x in clips]
