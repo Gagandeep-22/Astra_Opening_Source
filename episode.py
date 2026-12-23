@@ -348,35 +348,67 @@ def art(k,t,j,u,p):
     elif k in ('court','sound','path'):
         side=k=='path' and j==0
         top=k=='path' and j>0
-        def place(a):
-            if side:return (95+636*a,270)
-            if top:return (105+562*a,115+145*a)
-            return (255+241*a,316-242*a)
+        # In overhead coordinates the baseline spans 720..724. The
+        # contact mark spans 723..731. One unit overlaps the paint.
+        edge,paint,mark,radius=724,4,727,4
         def ball(a):
-            x,y=place(a)
-            return x,y-(0 if top else (1-a)*(80+320*a)*(1 if side else .54))
+            x=99+(mark-99)*a
+            y=115+145*a
+            height=(1-a)*(80+320*a)
+            if top:return x,y
+            if side:return x,270-height
+            # Project the very same contact into the end-on view.
+            depth=(x-96)/(edge-96)
+            scale=1/(1+1.6*depth)
+            return 410+(y-180)*2.86*scale,330-276*depth*2.6*scale-height*scale
         if side:
             line([(52,270),(768,270)],white,4)
             box(406,193,8,77,aqua)
             label(410,40,'SIDE VIEW',18)
+        elif top:
+            box(96,53,edge-96,254,'#206572')
+            line([(edge,53),(96,53),(96,307),(edge,307)],white,4)
+            box(edge-paint,53,paint,254,white)
+            line([(410,53),(410,307)],white,5)
+            for x in (241,579):line([(x,53),(x,307)],white,2)
+            line([(241,180),(579,180)],white,2)
+            label(410,25,'OVERHEAD REPLAY',18)
         else:
-            court=[(96,53),(724,53),(724,307),(96,307)] if top else [(267,54),(553,54),(778,330),(42,330)]
+            court=[(269,54),(551,54),(777,330),(43,330)]
             poly(court,'#206572')
-            line(court+[court[0]],white,3)
-            if top:
-                line([(410,53),(410,307)],white,5)
-                line([(96,180),(724,180)],white,2)
-            else:
-                line([(410,54),(410,330)],white,2)
-                line([(174,168),(646,168)],white,4)
-                for x in range(180,647,10):line([(x,169),(x,192)],aqua,1)
-        a=(t*.56)%1 if k!='path' else min(1,(t*.38)%1.65)
-        line([ball(n*a/60) for n in range(61)],gold,4)
-        x,y=ball(a)
-        oval(x,y,10,10,'#eafa69')
+            line(court+[court[0]],white,4)
+            for y in (79,190):
+                w=141+(y-54)*226/276
+                line([(410-w,y),(410+w,y)],white,2)
+            line([(410,79),(410,190)],white,2)
+            for x in range(170,652,10):line([(x,103),(x,131)],aqua,1)
+            line([(160,103),(660,103)],white,4)
+            line([(160,103),(160,132)],white,5)
+            line([(660,103),(660,132)],white,5)
         if top:
-            oval(667,260,11,11,gold)
-            label(603,282,'BOUNCE',16,gold)
+            a=1 if j>=2 else min(1,max(0,u)*1.85)
+        elif side:
+            a=min(1,(t*.38)%1.65)
+        else:
+            a=min(1,(t%2.25)/1.83)
+        line([ball(n*a/60) for n in range(61)],gold,3)
+        x,y=ball(a)
+        r=radius if top and a==1 else 8 if top or side else 11-7*a
+        oval(x,y,r,r,'#ff9253' if top and a==1 else '#eafa69')
+        if top and a==1:
+            d.ellipse((x-18,y-18,x+18,y+18),outline=gold,width=3)
+            if j>=2:
+                # Magnify the contact area, not the ball's silhouette.
+                zoom=12
+                cx,cy=340,181
+                line([(x-18,y),(495,221)],gold,2)
+                box(127,60,370,237,night,18)
+                label(312,86,'CONTACT MARK    /    12×',17)
+                box(154,109,cx-154,144,'#206572')
+                box(cx-paint*zoom,109,paint*zoom,144,white)
+                oval(cx+(mark-edge)*zoom,cy,radius*zoom,radius*zoom,'#ff9253')
+                label(218,181,'COURT',16)
+                label(312,275,'IN   •   TOUCHES THE LINE',18,aqua)
         if k=='sound':
             box(0,238,820,122,night)
             for i in range(130):
@@ -511,7 +543,7 @@ if '--check' in sys.argv:
 opening=Path('Astra_Opening_v4.mp4')
 if not opening.exists():
     sp.run([sys.executable,'build.py'],check=True)
-out='Astra_Showcase_v2.mp4'
+out='Astra_Showcase_v3.mp4'
 command=ff('-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r',fps,'-i','-', '-i',opening,'-i',work/'voice.wav',
     '-filter_complex','[0:v]fps=24,format=yuv420p[v];[1:v][1:a][v][2:a]concat=n=2:v=1:a=1[video][audio]',
     '-map','[video]','-map','[audio]','-c:v','libx264','-threads','5','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-movflags','+faststart',out)
