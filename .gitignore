@@ -12,3 +12,4 @@ __pycache__/
 /mix.wav
 /timing.json
 /scratch_audio/*.tmp.wav
+/.episode/

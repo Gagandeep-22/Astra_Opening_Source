@@ -1,0 +1,103 @@
+#hook|GPT-6.3 Astra|LEARN WITH OBSCURE
+Z And you think turning us into 3D is impressive?
+O Well, isn't it?
+Z Someone used Astra to bring back a building that burned down sixty years ago.
+O Wait. What?
+Z Hold that thought. First, I need you to deliver a bowl of soup.
+O I finally put my laptop down, and now I have a job?
+#ramen|Midnight Ramen|Rishi Kenchannavar  /  YC Astra Games
+Z You're driving through Tokyo at night. It's raining. You have to beat the last train.
+O Easy. Floor it.
+Z You just spilled the broth.
+O You could have mentioned the soup was in the car!
+Z That's the idea behind Midnight Ramen. Try taking this corner.
+O If I brake early, I can turn smoothly, but the train gets ahead.
+Z Exactly. One little rule changes how you drive.
+#rain|Formula Drip|Katherine Bernstein  /  YC Astra Games
+O Can I at least get out of the rain?
+Z Look at the window. Pick a raindrop.
+O The one on the left. Why?
+Z Katherine Bernstein turned that childhood game into Formula Drip. Two drops race across a car window, with live-style commentary.
+O Come on, lefty! You've trained your whole life for this!
+Z That's about twelve seconds.
+O And what a career. So what did Astra actually contribute?
+Z These are projects from the Astra Games showcase. The creators brought the ideas and used Astra to help build playable games.
+#plans|Sutro Baths|Sharif Shameem  /  YC Astra Games
+O Okay, back to that building. Where was it?
+Z San Francisco. The Sutro Baths were a huge indoor swimming complex. A fire destroyed the building in 1966.
+O So how do you model a place you can't walk into?
+Z Sharif Shameem says Astra found historic plans and hundreds of old photographs for his Blender reconstruction.
+#hall|Reading the evidence|Sutro Baths  /  Reconstruction study
+Z Imagine you have this floor plan. You can place the walls and the pools. How tall is the roof?
+O I can't tell from above. Do we have a picture from inside?
+Z Now look at the arches. A photo gives us a clue about the height and shape.
+O But if a corner never shows up in a photo, we're guessing.
+Z Right. A convincing render can still contain uncertain details.
+#sun|Temple of Light|Bartosz Kotrys  /  YC Astra Games
+Z Now watch the shadow. In Temple of Light, you can move the sun through the day of the winter solstice.
+O Same building, completely different mood.
+Z Bartosz Kotrys built that scene with Astra and Three.js. You can even strike a gong.
+O Hang on. Can Astra actually hear things too?
+#court|One camera, one rally|OpenAI demo  /  Synthetic video
+Z Let's try a little experiment. Watch the ball.
+O It went over the net. Did it land in?
+Z Tricky from this angle, right? OpenAI gave Astra a synthetic tennis clip filmed from one viewpoint behind the server.
+O So there wasn't a second camera on the side?
+Z Just the one view. But there's another clue. Listen.
+#sound|Where was the hit?|OpenAI demo  /  Audio and motion
+O That sharp pop. That's when the racket hit the ball.
+Z Exactly. The sound helps pin down when a shot starts. The picture tells you where the players are and which way the ball moves.
+O So if the ball gets blurry, the audio still gives you a time stamp.
+#path|A second viewpoint|OpenAI demo  /  Estimated trajectory
+Z Astra used those clues to estimate a path through three dimensions. From the side you can see how high the ball went over the net.
+O And from above, I can see the bounce. So, in or out?
+Z In our sketch? In. For a real line call, I'd want calibrated cameras.
+O Fair. I was going to challenge it.
+#shader|Porting a reflection|OpenAI  /  Early tester report
+Z Let's take that shiny court and move it into a video game. See the reflection in the water?
+O Yeah. Please tell me I don't have to draw every ripple.
+Z A little program called a shader can calculate the color of each pixel. Now suppose the game needs to run on Apple devices.
+O Same water. Different graphics system.
+#metal|Translating shaders|OpenAI  /  Early tester report
+Z An early tester used Astra to build a tool that translates shaders from DirectX and Vulkan to Apple's Metal.
+O So you run it, the code compiles, and you're done?
+Z Look closely. Suppose the reflection on the right is flipped left to right.
+O Oh, it runs. It just looks wrong.
+Z That's why you'd render the same scene on both systems and compare the results.
+#chip|Hardware engineering|AMD engineers  /  Reported by OpenAI
+O What about the hardware underneath?
+Z Engineers at AMD tried Astra on hardware engineering work. One thing they called out was how it asked for missing information.
+O Like asking which chip we're targeting before optimizing anything?
+Z Exactly. That's an example of the kind of question that can save hours.
+#loop|Persistent mode|OpenAI  /  Codex and Responses API
+O Speaking of hours, how long can it keep working on one problem?
+Z In persistent mode, Astra can spend hours on a single request. OpenAI says some runs can go beyond a day.
+O What would it do with all that time?
+Z Take our imaginary shader bug. First, build a tiny test scene. Run both versions. Compare the images.
+#test|What counts as fixed?|Worked example  /  Visual regression test
+O Flip the reflection and try again.
+Z Better. Now move the camera.
+O Oh. The reflection broke again.
+Z Good catch. Add that camera angle to the tests. Fix the underlying calculation, then run both tests again.
+O So the important part is giving it a way to tell when it's wrong.
+Z Exactly. And you still review what it changed.
+#score|Does extra time help?|OpenAI internal evaluation  /  KernelGen 1P
+Z Here's one result from OpenAI's own tests. The task was to write fast, correct programs for specialized AI hardware.
+O How did Astra do?
+Z At max effort, it scored 60.8 percent. In persistent mode, with up to twenty-four hours per problem, it reached 76.5 percent.
+O That's a gain of 15.7 percentage points. Would my project get the same boost?
+Z We can't tell from that test. Your code, your tools and your definition of success could be completely different.
+#access|Where to try it|OpenAI  /  Launch availability
+Z OpenAI announced Astra for ChatGPT, Codex and the API. Persistent mode was announced for Codex and the Responses API.
+O So where would you start?
+Z Give it a small task you can check. Ask it to explain a clip, then replay the moment it points to.
+#outro|What would you build?|LEARN WITH OBSCURE
+O I think I get it. A photo helps with the roof. A sound helps with the shot. A test helps with the code.
+Z And a bowl of soup teaches you how to drive.
+O Actually, I have an idea for our next game.
+Z Go on.
+O A guy puts down his laptop and tries to enjoy five minutes of peace.
+Z What's the obstacle?
+O You.
+Z Fair enough. What would you build with Astra? Tell us in the comments.
+O See you next time on Learn With Obscure!
