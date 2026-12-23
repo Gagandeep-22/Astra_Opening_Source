@@ -16,8 +16,21 @@ work.mkdir(exist_ok=True)
 def ff(*args):
     return ['ffmpeg','-loglevel','error','-y',*map(str,args)]
 
-final = '--gemini' in sys.argv
-opening = Path('Astra_Opening_Gemini.mp4' if final else 'Astra_Opening_v4.mp4')
+from resolution import settings
+args, WIDTH, HEIGHT, opening = settings(episode=True)
+final = args.gemini
+size = f'{WIDTH}x{HEIGHT}'
+scale = HEIGHT / 720
+
+def px(n):
+    return round(n*scale)
+
+def xy(x,y):
+    return round(x*WIDTH/1280),px(y)
+
+def rect(x,y,w,h):
+    return (*xy(x,y),*xy(x+w,y+h))
+
 opening_duration = 508/24
 if final:
     from narration import take, VOICES
@@ -30,7 +43,7 @@ if final:
     for asset in assets:
         if not Path(asset).is_file():
             raise SystemExit(f'Missing opening asset {asset}. Use the complete repository.')
-    sp.run([sys.executable,'build.py','--gemini'], check=True)
+    sp.run([sys.executable,'build.py','--gemini','--height',str(HEIGHT)], check=True)
     import json
     opening_duration = ceil(json.loads(Path('timing.json').read_text())['end']*24)/24
 else:
@@ -82,7 +95,7 @@ for row in Path('dialogue.txt').read_text(encoding='utf8').splitlines():
         f+=dur+4
 f+=18
 print('end',f/fps+opening_duration)
-if '--time' in sys.argv: sys.exit()
+if args.time: sys.exit()
 mix=np.zeros(f*N,dtype=np.float32)
 def note(frame,hz,vol=.045,decay=8):
     n=frame*N
@@ -115,23 +128,24 @@ muted='#aea1db'
 @lru_cache(None)
 def font(size):
     for path in ['DejaVuSans-Bold.ttf','C:/Windows/Fonts/arialbd.ttf','/System/Library/Fonts/Supplemental/Arial Bold.ttf']:
-        try: return ImageFont.truetype(path,size)
+        try: return ImageFont.truetype(path,px(size))
         except OSError: pass
     raise RuntimeError('Install DejaVu Sans Bold')
 def label(x,y,s,size,c=white,anchor='mm'):
-    d.text((x,y),s,font=font(size),fill=c,anchor=anchor)
+    d.text(xy(x,y),s,font=font(size),fill=c,anchor=anchor)
 def box(x,y,w,h,c,r=0):
-    d.rounded_rectangle((x,y,x+w,y+h),r,c)
+    d.rounded_rectangle(rect(x,y,w,h),px(r),c)
 def oval(x,y,w,h,c):
-    d.ellipse((x-w,y-h,x+w,y+h),c)
+    d.ellipse(rect(x-w,y-h,2*w,2*h),c)
 def line(points,c,w=3):
-    d.line(points,fill=c,width=w,joint='curve')
+    d.line([xy(*p) for p in points],fill=c,width=px(w),joint='curve')
 def poly(points,c):
-    d.polygon(points,c)
+    d.polygon([xy(*p) for p in points],c)
 def ease(x):
     x=min(1,max(0,x))
     return x*x*(3-2*x)
 def gradient(w,h,a,b):
+    w,h=xy(w,h)
     im=Image.new('RGB',(1,h))
     im.putdata([tuple(round(i+(j-i)*y/h) for i,j in zip(a,b)) for y in range(h)])
     return im.resize((w,h))
@@ -146,7 +160,7 @@ obs=[sheet.crop((512*(i%3),512*(i//3),512*(i%3+1),512*(i//3+1))) for i in range(
 zen=[Image.open('turn/zeno_%04d.png'%i).convert('RGBA') for i in [55,64,70,76,80,84]]
 @lru_cache(180)
 def sprite(side,i,w):
-    return (obs if side=='O' else zen)[i].resize((w,w),Image.Resampling.LANCZOS)
+    return (obs if side=='O' else zen)[i].resize(xy(w,w),Image.Resampling.LANCZOS)
 def host(side,x,y,w,t,speaking):
     if side=='O':
         i=[8,0,2,1,3,4,6,2][int(t*9)%8] if speaking else 8
@@ -154,13 +168,13 @@ def host(side,x,y,w,t,speaking):
         i=round(2.5+2.5*sin(t*(2 if speaking else .7)))
         y+=7*sin(t*3)
     im=sprite(side,i,w)
-    frame.paste(im,(int(x-w/2),int(y-w/2)),im)
+    frame.paste(im,xy(x-w/2,y-w/2),im)
 @lru_cache(None)
 def wrap(s,width,sz):
     rows=['']
     for word in s.split():
         test=(rows[-1]+' '+word).strip()
-        if font(sz).getlength(test)>width: rows.append(word)
+        if font(sz).getlength(test)>px(width): rows.append(word)
         else: rows[-1]=test
     return rows
 def city(t):
@@ -431,7 +445,7 @@ def art(k,t,j,u,p):
             # The full ball is wider than its contact patch.
             box(mark-radius,268,2*radius,3,'#ff9253')
         if top and a==1:
-            d.ellipse((x-18,y-18,x+18,y+18),outline=gold,width=3)
+            d.ellipse(rect(x-18,y-18,36,36),outline=gold,width=px(3))
             if j>=2:
                 # Magnify the contact area, not the ball's silhouette.
                 zoom=12
@@ -546,7 +560,7 @@ def render(index,fr):
         art(k,t,j,u,(fr-start)/(stop-start))
         d=ImageDraw.Draw(frame)
         box(230,141,820,360,'#ccbee5',24)
-        frame.paste(panel,(230,131),mask)
+        frame.paste(panel,xy(230,131),mask)
         label(640,523,'LEARN WITH OBSCURE     /     ILLUSTRATION',15,'#796394')
         xs=[109,1167]
         y=392
@@ -567,20 +581,24 @@ def render(index,fr):
     box(0,714,1280*(fr-start)/(stop-start),6,plum)
     if fr>f-15:frame=Image.blend(frame,bg,ease((fr-f+15)/14))
     return frame
-mask=Image.new('L',(820,360))
-ImageDraw.Draw(mask).rounded_rectangle((0,0,819,359),24,255)
-if '--check' in sys.argv:
+mask=Image.new('L',sky.size)
+ImageDraw.Draw(mask).rounded_rectangle((0,0,sky.width-1,sky.height-1),px(24),255)
+if args.check:
     for i,(*_,lines) in enumerate(scenes):
         for j,(at,*_) in enumerate(lines):
             im=render(i,at+4)
+            assert im.size == (WIDTH,HEIGHT)
             if j==min(3,len(lines)-1):im.resize((480,270)).save(work/f'{i:02}.jpg',quality=93)
     sys.exit()
 if not opening.exists():
-    sp.run([sys.executable,'build.py'],check=True)
-out='Astra_Showcase_Final.mp4' if final else 'Astra_Showcase_v4.mp4'
-command=ff('-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r',fps,'-i','-', '-i',opening,'-i',work/'voice.wav',
+    sp.run([sys.executable,'build.py','--height',str(HEIGHT)],check=True)
+out=Path('Astra_Showcase_Final.mp4' if final else 'Astra_Showcase_v4.mp4')
+if not final and HEIGHT!=720:
+    out=Path(f'Astra_Showcase_v4_{HEIGHT}p.mp4')
+temp=out.with_suffix('.partial.mp4')
+command=ff('-f','rawvideo','-pix_fmt','rgb24','-s',size,'-r',fps,'-i','-', '-i',opening,'-i',work/'voice.wav',
     '-filter_complex','[0:v]fps=24,format=yuv420p[v];[1:v][1:a][v][2:a]concat=n=2:v=1:a=1[video][audio]',
-    '-map','[video]','-map','[audio]','-c:v','libx264','-threads','5','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-movflags','+faststart',out)
+    '-map','[video]','-map','[audio]','-c:v','libx264','-threads','5','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-movflags','+faststart',temp)
 with sp.Popen(command,stdin=sp.PIPE) as proc:
     for index,(key,_,_,start,_) in enumerate(scenes):
         print('Rendering',key,flush=True)
@@ -589,3 +607,6 @@ with sp.Popen(command,stdin=sp.PIPE) as proc:
             proc.stdin.write(render(index,fr).tobytes())
     proc.stdin.close()
     if proc.wait():raise RuntimeError('FFmpeg render failed')
+
+temp.replace(out)
+print(f'Saved {out.resolve()} ({size})')

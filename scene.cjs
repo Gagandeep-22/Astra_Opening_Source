@@ -1,6 +1,10 @@
 const {createCanvas,loadImage}=require('@napi-rs/canvas'),fs=require('fs'),{once}=require('events')
 const {a,b,hit,turn,stop,wait,side,back,cue,reveal,landing,relief,joke,end}=require('./timing.json')
-const C=createCanvas(1280,720),g=C.getContext('2d'),pi=Math.PI
+const width=Number(process.env.ASTRA_WIDTH||1280), height=Number(process.env.ASTRA_HEIGHT||720)
+const C=createCanvas(width,height),g=C.getContext('2d'),pi=Math.PI
+g.scale(width/1280,height/720)
+g.imageSmoothingEnabled=true
+g.imageSmoothingQuality='high'
 function ease(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
 function oval(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi);g.fill()}
 function text(v,x,y,size,c){g.font='bold '+size+'px Nunito, sans-serif';g.fillStyle=c;g.textAlign='center';g.fillText(v,x,y)}

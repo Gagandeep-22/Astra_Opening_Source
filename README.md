@@ -12,9 +12,18 @@ Set `GEMINI_API_KEY` in `environment/.env` using your local editor. The environm
 
     uv run --env-file environment/.env episode.py --gemini
 
-This creates **Astra_Showcase_Final.mp4** with Achird as Obscure and Leda as Zeno Sensei. The final build uses [Gemini 3.8 Flash TTS](https://ai.google.dev/gemini-api/docs/speech-generation) via the v1beta Interactions REST API. It rebuilds the opening as Astra_Opening_Gemini.mp4 and times both sections to the actual speech. Drafts stay separate. Review the finished timing and pronunciations before publishing.
+This creates **Astra_Showcase_Final.mp4** at **3840 × 2160, 24 fps** with Achird as Obscure and Leda as Zeno Sensei. The final build uses [Gemini 3.8 Flash TTS](https://ai.google.dev/gemini-api/docs/speech-generation) via the v1beta Interactions REST API. It rebuilds the opening as Astra_Opening_Gemini_2160p.mp4 and times both sections to the actual speech. Drafts stay separate. Review the finished timing and pronunciations before publishing.
 
 A fresh build sends seven opening lines and 115 episode lines individually. Each uncached take uses Gemini quota and may incur charges. Requests include only the spoken text and voice instructions. The cache in voices/ uses the model, voice, text and direction. If quota runs out, wait for it to reset and rerun the same command. Completed takes are reused. For a retake, remove just the WAV printed alongside that line and rebuild. Do not delete the whole cache unless you intend to regenerate every line.
+
+## Resolution
+
+The default Gemini build uses YouTube 4K (3840 × 2160). Offline previews default to 1280 × 720. Use `--height 2160` for an offline 4K render, or `--height 2190` for an optional 3894 × 2190 export with an almost identical aspect ratio. The voice cache is independent of resolution.
+
+    uv run episode.py --height 2160 --check
+    uv run episode.py --height 2160
+
+The first command tests every cue at 4K and saves small review images. The second writes Astra_Showcase_v4_2160p.mp4. The renderer draws text, diagrams and layout at the output size. Character sprites scale from the original Blender frames and retain the detail available in those assets. The opening has a separate cache for each size. Rendering 4K takes longer than 720p. Close the previous video in your player before rebuilding on Windows.
 
 ## Opening only
 
