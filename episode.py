@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["numpy", "scipy", "pillow>=10"]
 # ///
-"""Run with uv run episode.py. Only uses offline speech."""
+"""Run with uv run episode.py. Offline by default. Pass --gemini explicitly for final speech."""
 from pathlib import Path
 from functools import lru_cache
 from math import sin, cos, pi, ceil
@@ -16,9 +16,34 @@ work.mkdir(exist_ok=True)
 def ff(*args):
     return ['ffmpeg','-loglevel','error','-y',*map(str,args)]
 
-from local_voice import flite, windows_voice
+final = '--gemini' in sys.argv
+opening = Path('Astra_Opening_Gemini.mp4' if final else 'Astra_Opening_v4.mp4')
+opening_duration = 508/24
+if final:
+    from narration import take, VOICES
+    # Never reuse a draft opening or spend quota before checking the local renderer.
+    sp.run(['ffmpeg','-version'], stdout=sp.DEVNULL, check=True)
+    sp.run(['node','-e',"require('@napi-rs/canvas')"], check=True)
+    assets = ['student_chibi.png','robot_mentor.png']
+    assets += [f'turn/zeno_{n:04}.png' for n in range(1,85)]
+    assets += [f'reveal/pose{n}.webp' for n in range(6)]
+    for asset in assets:
+        if not Path(asset).is_file():
+            raise SystemExit(f'Missing opening asset {asset}. Use the complete repository.')
+    sp.run([sys.executable,'build.py','--gemini'], check=True)
+    import json
+    opening_duration = ceil(json.loads(Path('timing.json').read_text())['end']*24)/24
+else:
+    from local_voice import flite, windows_voice
 
 def talk(who,line):
+    if final:
+        path=take(VOICES[who],line)
+        sr,v=wavfile.read(path)
+        v=v.astype(float)
+        i=np.flatnonzero(abs(v)>max(60,abs(v).max()*.009))
+        v=resample_poly(v[max(0,i[0]-1200):i[-1]+1800],48000,sr)
+        return v*.78/abs(v).max()
     speaker='rms' if who=='O' else 'slt'
     for a,b in [('6.3 Astra','six point three Astra'),('3D','three dee'),('Three.js','Three jay ess'),('AMD','A M D'),('API','A P I'),('ChatGPT','Chat G P T'),('AI','A I'),('OpenA I','Open A I'),('DirectX','Direct X'),('Zeno','Zee no'),('1966','nineteen sixty six'),('Sutro','Soo tro')]:
         line=line.replace(a,b)
@@ -45,7 +70,7 @@ f=0
 for row in Path('dialogue.txt').read_text(encoding='utf8').splitlines():
     if row.startswith('#'):
         key,title,source=row[1:].split('|')
-        print(key,round(f/fps+21.16667,1),flush=True)
+        print(key,round(f/fps+opening_duration,1),flush=True)
         lines=[]
         scenes.append((key,title,source,f,lines))
         f+=5
@@ -56,7 +81,7 @@ for row in Path('dialogue.txt').read_text(encoding='utf8').splitlines():
         lines.append((f,dur,who,line,clip))
         f+=dur+4
 f+=18
-print('end',f/fps+21.16667)
+print('end',f/fps+opening_duration)
 if '--time' in sys.argv: sys.exit()
 mix=np.zeros(f*N,dtype=np.float32)
 def note(frame,hz,vol=.045,decay=8):
@@ -356,13 +381,20 @@ def art(k,t,j,u,p):
             y=115+145*a
             height=(1-a)*(80+320*a)
             if top:return x,y
-            if side:return x,270-height
+            if side:return x,262-height
             # Project the very same contact into the end-on view.
             depth=(x-96)/(edge-96)
             scale=1/(1+1.6*depth)
             return 410+(y-180)*2.86*scale,330-276*depth*2.6*scale-height*scale
         if side:
-            line([(52,270),(768,270)],white,4)
+            # The playing surface ends at the painted baseline in all views.
+            box(96,270,edge-96,14,'#206572')
+            box(96,270,paint,14,white)
+            box(edge-paint,270,paint,14,white)
+            line([(edge-2,286),(edge-2,302)],white,2)
+            label(edge-2,321,'BASELINE',17)
+            if t>0:
+                label(410,305,'NET',16,aqua)
             box(406,193,8,77,aqua)
             label(410,40,'SIDE VIEW',18)
         elif top:
@@ -388,13 +420,16 @@ def art(k,t,j,u,p):
         if top:
             a=1 if j>=2 else min(1,max(0,u)*1.85)
         elif side:
-            a=min(1,(t*.38)%1.65)
+            a=min(1,max(0,u)*1.65)
         else:
             a=min(1,(t%2.25)/1.83)
         line([ball(n*a/60) for n in range(61)],gold,3)
         x,y=ball(a)
         r=radius if top and a==1 else 8 if top or side else 11-7*a
         oval(x,y,r,r,'#ff9253' if top and a==1 else '#eafa69')
+        if side and a==1:
+            # The full ball is wider than its contact patch.
+            box(mark-radius,268,2*radius,3,'#ff9253')
         if top and a==1:
             d.ellipse((x-18,y-18,x+18,y+18),outline=gold,width=3)
             if j>=2:
@@ -540,10 +575,9 @@ if '--check' in sys.argv:
             im=render(i,at+4)
             if j==min(3,len(lines)-1):im.resize((480,270)).save(work/f'{i:02}.jpg',quality=93)
     sys.exit()
-opening=Path('Astra_Opening_v4.mp4')
 if not opening.exists():
     sp.run([sys.executable,'build.py'],check=True)
-out='Astra_Showcase_v3.mp4'
+out='Astra_Showcase_Final.mp4' if final else 'Astra_Showcase_v4.mp4'
 command=ff('-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r',fps,'-i','-', '-i',opening,'-i',work/'voice.wav',
     '-filter_complex','[0:v]fps=24,format=yuv420p[v];[1:v][1:a][v][2:a]concat=n=2:v=1:a=1[video][audio]',
     '-map','[video]','-map','[audio]','-c:v','libx264','-threads','5','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-movflags','+faststart',out)

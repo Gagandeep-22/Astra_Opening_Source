@@ -1,17 +1,26 @@
-# Astra opening
+# GPT-6.3 Astra showcase
 
-Use Node.js, FFmpeg, Python and uv. In the extracted folder run
+## Full episode with Gemini voices
+
+Use PowerShell at the repository root. Install Python, uv, Node.js and FFmpeg. Copy the template only if you have no existing key file.
 
     npm.cmd install
+    New-Item -ItemType Directory -Force environment | Out-Null
+    if (!(Test-Path environment/.env)) { Copy-Item .env.example environment/.env }
+
+Set `GEMINI_API_KEY` in `environment/.env` using your local editor. The environment folder, WAV cache and rendered movies are ignored by Git. Keep the key private. Run
+
+    uv run --env-file environment/.env episode.py --gemini
+
+This creates **Astra_Showcase_Final.mp4** with Achird as Obscure and Leda as Zeno Sensei. The final build uses [Gemini 3.8 Flash TTS](https://ai.google.dev/gemini-api/docs/speech-generation) via the v1beta Interactions REST API. It rebuilds the opening as Astra_Opening_Gemini.mp4 and times both sections to the actual speech. Drafts stay separate. Review the finished timing and pronunciations before publishing.
+
+A fresh build sends seven opening lines and 115 episode lines individually. Each uncached take uses Gemini quota and may incur charges. Requests include only the spoken text and voice instructions. The cache in voices/ uses the model, voice, text and direction. If quota runs out, wait for it to reset and rerun the same command. Completed takes are reused. For a retake, remove just the WAV printed alongside that line and rebuild. Do not delete the whole cache unless you intend to regenerate every line.
+
+## Opening only
+
     uv run --with numpy --with scipy build.py
 
-This uses free Flite audio. The revised opening question is synthesized locally on first use. Windows can also use installed System.Speech voices. Edit spoken lines in audio.py and speech bubbles in scene.cjs together. The cache follows text and voice changes.
-
-Only after the full episode is approved, put GEMINI_API_KEY in environment/.env locally and run
-
-    uv run --env-file environment/.env --with numpy --with scipy --with google-genai build.py --gemini
-
-This uses Gemini quota for missing takes. Final takes are cached in voices/ by model, text, direction and voice. Review line timing after switching voices.
+The opening defaults to offline voices. Edit spoken lines in audio.py and speech bubbles in scene.cjs together.
 
 ## Obscure reveal
 
@@ -26,7 +35,7 @@ In PowerShell at the repository root, with Node.js, FFmpeg, Python and uv instal
     npm.cmd install
     uv run episode.py
 
-This writes Astra_Showcase_v3.mp4. The renderer uses the existing Astra_Opening_v4.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The example Gemini command above only applies to the opening. Keep this draft on local voices until picture approval.
+This writes Astra_Showcase_v4.mp4. The renderer uses the existing Astra_Opening_v4.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The draft command never calls Gemini.
 
 Edit dialogue.txt to change speech and captions together. Scene headers contain the animation key, display title and source. Keep the scene order and line counts when revising wording because visual cues use line indices. The estimated chapter times assume a 21-second opening. The additional scenes use 12 animation frames per second held at 24 fps.
 
@@ -66,3 +75,8 @@ Review times below refer to the local Flite draft. Other voices may change the t
 | 5:37–6:52 | Persistent mode and video walkthrough | The shader repair is hypothetical. The unsolicited explanation video is a tester's account in the launch article. |
 | 6:52–7:39 | Benchmark and launch access | KernelGen 1P rose from 60.8% to 76.5% in OpenAI's evaluation. The announcement explicitly associates the 24-hour allowance with a separate math evaluation, so this cut omits a time limit for KernelGen. Access refers to launch announcements. |
 | 7:39–8:23 | Production credit and callback | The production credit acknowledges assistance with this episode. The imaginary replay and ramen finish are original jokes. |
+
+
+## Fourth cut review
+
+The side replay ends the court at the same baseline as the overhead view. The ball rests above the surface and its orange contact mark overlaps the white paint by one illustration unit. The inset enlarges that same mark. The normal-speed illustration and replay are our own teaching example. The chapter times above apply to the local preview, and will move with the Gemini performances.
