@@ -1,7 +1,7 @@
 #hook|GPT-6.3 Astra|LEARN WITH OBSCURE
-Z And you think turning us into 3D is impressive?
+Z You think seeing us in 3D is impressive?
 O Well, isn't it?
-Z Someone used Astra to bring back a building that burned down sixty years ago.
+Z Someone used Astra to rebuild a place in 3D that burned down in 1966.
 O Wait. What?
 Z Hold that thought. First, I need you to deliver a bowl of soup.
 O I finally put my laptop down, and now I have a job?
@@ -17,20 +17,28 @@ Z Exactly. One little rule changes how you drive.
 O Can I at least get out of the rain?
 Z Look at the window. Pick a raindrop.
 O The one on the left. Why?
-Z Katherine Bernstein turned that childhood game into Formula Drip. Two drops race across a car window, with live-style commentary.
+Z Katherine Bernstein turned that childhood game into Formula Drip. Two drops race across a car window.
 O Come on, lefty! You've trained your whole life for this!
 Z That's about twelve seconds.
 O And what a career. So what did Astra actually contribute?
-Z These are projects from the Astra Games showcase. The creators brought the ideas and used Astra to help build playable games.
+Z These are projects from the Astra Games showcase. The creators used Astra to help build playable games. How about one where you design the road?
+#bridge|Bridge-e-oo|Aarav Iyer  /  YC Astra Games
+O Finally. A nice straight road. No corners. No spilled soup.
+Z Just one tiny gap.
+O That's a canyon.
+Z In Aarav Iyer's game, you have a budget to build a bridge. Then you get to see if it can carry traffic.
+O I'll test mine with a bicycle.
+Z How about a school bus?
+O Suddenly I'm very interested in structural engineering.
 #plans|Sutro Baths|Sharif Shameem  /  YC Astra Games
-O Okay, back to that building. Where was it?
-Z San Francisco. The Sutro Baths were a huge indoor swimming complex. A fire destroyed the building in 1966.
+O Speaking of buildings, where was that one you mentioned?
+Z San Francisco. The Sutro Baths had seven swimming pools. Demolition was already underway when a fire destroyed the complex in 1966.
 O So how do you model a place you can't walk into?
 Z Sharif Shameem says Astra found historic plans and hundreds of old photographs for his Blender reconstruction.
 #hall|Reading the evidence|Sutro Baths  /  Reconstruction study
 Z Imagine you have this floor plan. You can place the walls and the pools. How tall is the roof?
 O I can't tell from above. Do we have a picture from inside?
-Z Now look at the arches. A photo gives us a clue about the height and shape.
+Z Look at the roof supports. A photo gives us a clue about the height and shape.
 O But if a corner never shows up in a photo, we're guessing.
 Z Right. A convincing render can still contain uncertain details.
 #sun|Temple of Light|Bartosz Kotrys  /  YC Astra Games
@@ -41,7 +49,7 @@ O Hang on. Can Astra actually hear things too?
 #court|One camera, one rally|OpenAI demo  /  Synthetic video
 Z Let's try a little experiment. Watch the ball.
 O It went over the net. Did it land in?
-Z Tricky from this angle, right? OpenAI gave Astra a synthetic tennis clip filmed from one viewpoint behind the server.
+Z Tricky from this angle, right? OpenAI gave Astra a computer-generated tennis clip with a single view behind the server.
 O So there wasn't a second camera on the side?
 Z Just the one view. But there's another clue. Listen.
 #sound|Where was the hit?|OpenAI demo  /  Audio and motion
@@ -53,8 +61,15 @@ Z Astra used those clues to estimate a path through three dimensions. From the s
 O And from above, I can see the bounce. So, in or out?
 Z In our sketch? In. For a real line call, I'd want calibrated cameras.
 O Fair. I was going to challenge it.
+#label|Did you catch that?|Higgsfield  /  Video perception test reported by OpenAI
+Z Before you challenge it, try this. Read the label on the can.
+O What can?
+Z Exactly. Higgsfield tested OpenAI's video perception on details that flash past, like a product label during a fast camera move.
+O Okay, play ours again. Slower.
+O Lefty's Lemonade? The raindrop has a sponsor?
+Z And a better agent than you.
 #shader|Porting a reflection|OpenAI  /  Early tester report
-Z Let's take that shiny court and move it into a video game. See the reflection in the water?
+Z What if we put that ad in a game? See those colors reflected in the water?
 O Yeah. Please tell me I don't have to draw every ripple.
 Z A little program called a shader can calculate the color of each pixel. Now suppose the game needs to run on Apple devices.
 O Same water. Different graphics system.
@@ -64,6 +79,12 @@ O So you run it, the code compiles, and you're done?
 Z Look closely. Suppose the reflection on the right is flipped left to right.
 O Oh, it runs. It just looks wrong.
 Z That's why you'd render the same scene on both systems and compare the results.
+#drawing|From 3D back to 2D|OpenAI  /  Engineering capability
+Z And sometimes, you actually want to go from three dimensions back to two.
+O Zeno, we just got here.
+Z Relax. OpenAI says Astra can turn a 3D model into technical drawings. Take this mounting plate.
+O From the front I see two holes. From the side I see how thick it is.
+Z Exactly. An engineer would still check the dimensions before anyone makes the part.
 #chip|Hardware engineering|AMD engineers  /  Reported by OpenAI
 O What about the hardware underneath?
 Z Engineers at AMD tried Astra on hardware engineering work. One thing they called out was how it asked for missing information.
@@ -81,8 +102,16 @@ O Oh. The reflection broke again.
 Z Good catch. Add that camera angle to the tests. Fix the underlying calculation, then run both tests again.
 O So the important part is giving it a way to tell when it's wrong.
 Z Exactly. And you still review what it changed.
+#inspect|The unexpected walkthrough|Ramp Inspect  /  Tester account published by OpenAI
+O If I'm reviewing all those changes, can I at least get a replay?
+Z Funny you ask. Ramp Inspect tasks can involve matching written specifications against photos and video.
+O Like checking whether those holes line up with the drawing?
+Z That's our example. Here's the surprise. A tester reported that 6.3 Astra made a short video explaining its solution, step by step.
+O What was the prompt for the video?
+Z There wasn't one. The tester says Astra made the walkthrough without being asked.
+O I should probably start being nicer to my co-host.
 #score|Does extra time help?|OpenAI internal evaluation  /  KernelGen 1P
-Z Here's one result from OpenAI's own tests. The task was to write fast, correct programs for specialized AI hardware.
+Z So how much does that extra time help? Here's one of OpenAI's tests. The task was to write fast, correct programs for specialized AI hardware.
 O How did Astra do?
 Z At max effort, it scored 60.8 percent. In persistent mode, with up to twenty-four hours per problem, it reached 76.5 percent.
 O That's a gain of 15.7 percentage points. Would my project get the same boost?
@@ -93,11 +122,15 @@ O So where would you start?
 Z Give it a small task you can check. Ask it to explain a clip, then replay the moment it points to.
 #outro|What would you build?|LEARN WITH OBSCURE
 O I think I get it. A photo helps with the roof. A sound helps with the shot. A test helps with the code.
-Z And a bowl of soup teaches you how to drive.
-O Actually, I have an idea for our next game.
-Z Go on.
-O A guy puts down his laptop and tries to enjoy five minutes of peace.
-Z What's the obstacle?
-O You.
-Z Fair enough. What would you build with Astra? Tell us in the comments.
+Z And a video replay helps us settle one last question.
+O Did Lefty win?
+#finish|Photo finish|Formula Drip  /  Our imaginary rematch
+Z Let's check the finish line. There's Lefty on the outside. And here comes a third drop!
+O Wait. Zoom in. Why is that one yellow?
+Z Obscure. That's your ramen broth.
+O So I did deliver the soup.
+Z To the windshield.
+#bye|What would you build?|LEARN WITH OBSCURE
+O What would you build with 6.3 Astra? Tell us in the comments.
+Z And if you ordered ramen, we're very sorry.
 O See you next time on Learn With Obscure!

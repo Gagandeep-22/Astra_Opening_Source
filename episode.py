@@ -16,36 +16,18 @@ work.mkdir(exist_ok=True)
 def ff(*args):
     return ['ffmpeg','-loglevel','error','-y',*map(str,args)]
 
-flite=' flite ' in sp.check_output(ff('-filters'),text=True)
-if not flite and os.name!='nt':
-    raise RuntimeError('Use an FFmpeg build with the flite filter for offline speech.')
-
-def windows_voice(who,src):
-    # Pass only a fixed script to PowerShell. User dialogue stays in a text file.
-    script="""
-    $ErrorActionPreference = 'Stop'
-    Add-Type -AssemblyName System.Speech
-    $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
-    try {
-        $s.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]$env:ASTRA_GENDER)
-        $s.SetOutputToWaveFile($env:ASTRA_WAVE)
-        $s.Speak([System.IO.File]::ReadAllText($env:ASTRA_TEXT))
-    } finally { $s.Dispose() }
-    """
-    env=dict(os.environ,ASTRA_GENDER='Male' if who=='O' else 'Female',
-             ASTRA_WAVE=str((work/'temp.wav').resolve()),ASTRA_TEXT=str(src.resolve()))
-    sp.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],env=env,check=True)
+from local_voice import flite, windows_voice
 
 def talk(who,line):
     speaker='rms' if who=='O' else 'slt'
-    for a,b in [('3D','three dee'),('Three.js','Three jay ess'),('AMD','A M D'),('API','A P I'),('ChatGPT','Chat G P T'),('AI','A I'),('OpenA I','Open A I'),('DirectX','Direct X'),('Zeno','Zee no'),('1966','nineteen sixty six'),('Sutro','Soo tro')]:
+    for a,b in [('6.3 Astra','six point three Astra'),('3D','three dee'),('Three.js','Three jay ess'),('AMD','A M D'),('API','A P I'),('ChatGPT','Chat G P T'),('AI','A I'),('OpenA I','Open A I'),('DirectX','Direct X'),('Zeno','Zee no'),('1966','nineteen sixty six'),('Sutro','Soo tro')]:
         line=line.replace(a,b)
     p=work/(hashlib.sha256((('' if flite else 'windows')+speaker+line).encode()).hexdigest()[:18]+'.wav')
     if not p.exists():
         src=work/'line.txt'
         src.write_text(line,encoding='utf8')
         if not flite:
-            windows_voice(who,src)
+            windows_voice(who,src,work/'temp.wav')
         else:
             sp.run(ff('-f','lavfi','-i',f'flite=textfile=.episode/line.txt:voice={speaker}', '-af','atempo=1.045',work/'temp.wav'),check=True)
         (work/'temp.wav').replace(p)
@@ -63,7 +45,7 @@ f=0
 for row in Path('dialogue.txt').read_text(encoding='utf8').splitlines():
     if row.startswith('#'):
         key,title,source=row[1:].split('|')
-        print(key,round(f/fps+21,1),flush=True)
+        print(key,round(f/fps+21.16667,1),flush=True)
         lines=[]
         scenes.append((key,title,source,f,lines))
         f+=5
@@ -74,7 +56,7 @@ for row in Path('dialogue.txt').read_text(encoding='utf8').splitlines():
         lines.append((f,dur,who,line,clip))
         f+=dur+4
 f+=18
-print('end',f/fps+21)
+print('end',f/fps+21.16667)
 if '--time' in sys.argv: sys.exit()
 mix=np.zeros(f*N,dtype=np.float32)
 def note(frame,hz,vol=.045,decay=8):
@@ -90,6 +72,9 @@ for key,title,source,start,lines in scenes:
                 note(beat,752,.09,44)
         if key=='sun' and i==2:
             for hz in (184,280,371,512): note(at+dur,hz,.055,3)
+    if key=='finish':
+        note(lines[2][0],196,.092)
+        note(lines[2][0]+3,147,.1)
     if key not in ('hook','sound'):
         note(start,523)
         note(start+2,784)
@@ -215,17 +200,124 @@ def art(k,t,j,u,p):
                 oval(x,y,25,28,c)
                 oval(x-9,y-7,6,9,white)
                 label(x+51,y,'AB'[i],26)
+    elif k=='bridge':
+        for i in range(6):
+            x=i*165
+            poly([(x-180,300),(x,88+45*sin(i*5)),(x+180,300)],'#55427c')
+        box(0,280,820,90,'#226184')
+        for i in range(35):
+            x=(i*79+t*45)%875-46
+            line([(x,282+i*29%76),(x+32,282+i*29%76)],aqua,2)
+        for x in (0,665):
+            box(x,204,155,156,night)
+            box(x,196,155,12,muted)
+        if j>=3:
+            for i in range(6):
+                x=155+85*i
+                if j==3 and u*9<i:break
+                line([(x,201),(x+42,123),(x+85,201),(x,201)],gold,7)
+                if i:line([(x-43,123),(x+42,123)],pink,6)
+        if j>=5:
+            x=82+658*ease((p-.69)/.30)
+            box(x-70,139,143,50,gold,9)
+            box(x+60,164,23,25,gold,4)
+            for i in range(5):box(x-61+i*26,145,21,19,ink,3)
+            for a in (-44,48):
+                oval(x+a,187,12,12,night)
+                oval(x+a,187,6,6,white)
+        label(410,44,'MIND THE GAP' if j<3 else 'BUDGET   /   LIMITED' if j<5 else 'LOAD TEST',21,gold)
+    elif k=='label':
+        # Move the entire shelf past the camera, then replay the same label slowly.
+        x=985-1150*ease((u-.66)*3) if j==0 else -165 if j<3 else 985-575*ease(u) if j==3 else 410
+        box(0,294,820,66,ink)
+        for i in range(-3,5):
+            a=x+i*284
+            c=gold if i==0 else '#8368ae'
+            box(a-87,79,174,211,c,24)
+            oval(a,287,79,11,'#36264d')
+            oval(a,81,79,12,white)
+            oval(a,80,68,7,muted)
+            oval(a+31,80,17,5,ink)
+            box(a-87,135,174,90,night,3)
+            if not i:
+                label(a,163,"LEFTY'S",28,aqua)
+                label(a,199,'LEMONADE',21,gold)
+            else:label(a,181,'•  •  •',28,muted)
+        label(410,328,'REPLAY    /    OUR EXAMPLE' if j>=3 else 'WATCH CLOSELY',18)
+    elif k in ('drawing','inspect'):
+        for x in range(0,821,26):line([(x,0),(x,360)],'#473979',1)
+        for y in range(0,361,26):line([(0,y),(820,y)],'#473979',1)
+        if k=='drawing' and j<3:
+            # Project the same drilled plate as its orientation changes.
+            a=.65+.45*sin(t*1.1)
+            def project(x,y,z=0):
+                r=x*cos(a)+z*sin(a)
+                depth=x*sin(a)-z*cos(a)
+                return (410+r,170+y*.94-depth*.34)
+            for z,c in [(38,muted),(0,aqua)]:
+                face=[project(x,y,z) for x,y in [(-180,-88),(180,-88),(180,88),(-180,88)]]
+                if z==0:
+                    for i in (1,2):poly([back[i],back[(i+1)%4],face[(i+1)%4],face[i]],'#33849c')
+                poly(face,c)
+                back=face
+            for h in (-95,95):
+                poly([project(h+26*cos(i*pi/32),26*sin(i*pi/32)) for i in range(64)],night)
+            label(410,326,'3D MODEL',18)
+        elif k=='inspect' and j>=3:
+            box(168,51,484,253,night,23)
+            for i in range(3):
+                x=265+145*i
+                box(x-57,112,114,75,[aqua,gold,pink][i],7)
+                for dx in (-28,28):oval(x+dx,148,10,10,ink)
+                label(x,216,'0'+str(i+1),18)
+            box(207,259,406,5,muted)
+            box(207,259,406*((t*.18)%1),5,aqua)
+            label(410,78,'VIDEO WALKTHROUGH',18)
+            label(410,332,'Illustrative sequence',16)
+        else:
+            for x,w in [(272,340),(660,38)]:
+                box(x-w/2,83,w,176,aqua)
+                box(x-w/2+4,87,w-8,168,night)
+            for x in (183,361):
+                oval(x,171,26,26,aqua)
+                oval(x,171,22,22,night)
+                line([(x-46,171),(x+46,171)],muted,2)
+                line([(x,128),(x,214)],muted,2)
+            for y in (145,197):
+                for x in range(641,677,10):line([(x,y),(x+5,y)],white,2)
+            label(272,296,'FRONT',20)
+            label(660,296,'SIDE',20)
+            if k=='inspect':
+                x=80+(t*125)%640
+                line([(x,57),(x,274)],gold,4)
+    elif k=='finish':
+        city(t)
+        for i in range(24):
+            for n in range(2):box(26+32*i,265+16*n,32,16,white if (n+i)%2 else ink)
+        for i,c in enumerate([aqua,pink,gold]):
+            x=185+225*i
+            y=62+[168,144,215][i]*ease((u-.12*i)*1.8) if j==0 else [230,206,277][i]
+            r=27 if i!=2 or j<1 else 27+32*(ease(u*2) if j==1 else 1)
+            if i==2 and j>=1:y-=60*(ease(u*2) if j==1 else 1)
+            line([(x,0),(x,y)],muted,4)
+            poly([(x,y-2*r),(x-r,y),(x+r,y)],c)
+            oval(x,y,r,r,c)
+            oval(x-r*.36,y-r*.3,r*.18,r*.27,white)
+            if i==2 and j>=2:
+                for n in range(4):
+                    oval(x+18*cos(n*3),y+18*sin(n*4),7,4,'#448c53')
+        label(410,330,'PHOTO FINISH' if j<2 else 'WINNER    /    RAMEN BROTH',22,gold)
     elif k=='plans':
         for i in range(0,821,25): line([(i,0),(i,360)],'#4a447a',1)
         for i in range(0,361,25): line([(0,i),(820,i)],'#4a447a',1)
-        label(410,54,'SAN FRANCISCO',22,gold)
+        label(410,54,'SAN FRANCISCO    /    7 POOLS',22,gold)
         box(127,95,566,206,white)
         box(131,99,558,198,night)
-        for n in range(6):
-            x=152+n%3*178
-            y=118+n//3*87
-            box(x,y,156*ease(t*1.4-n*.25),68,'#297e97',5)
-            for a in range(3):line([(x+9,y+16+a*18),(x+146,y+16+a*18)],aqua,1)
+        for n in range(7):
+            x=151+n%4*133+(66 if n>=4 else 0)
+            y=118+n//4*87
+            box(x,y,115*ease(t*1.4-n*.25),68,'#297e97',5)
+            for a in range(3):line([(x+9,y+16+a*18),(x+106,y+16+a*18)],aqua,1)
         if j==1:
             box(214,157,392,72,ink,13)
             label(410,193,'1966   /   Fire',33,gold)
@@ -368,7 +460,7 @@ def render(index,fr):
     speaking=0<=u<1 and abs(clip[(fr-at)*N:(fr-at+1)*N]).max()>.06
     frame=bg.copy()
     d=ImageDraw.Draw(frame)
-    stage=k in ('hook','outro')
+    stage=k in ('hook','outro','bye')
     if stage:
         label(58,43,'LEARN WITH OBSCURE',18,'#795e99','lm')
         if k=='hook':
@@ -416,10 +508,10 @@ if '--check' in sys.argv:
             im=render(i,at+4)
             if j==min(3,len(lines)-1):im.resize((480,270)).save(work/f'{i:02}.jpg',quality=93)
     sys.exit()
-opening=Path('Astra_Opening_v3.mp4')
+opening=Path('Astra_Opening_v4.mp4')
 if not opening.exists():
     sp.run([sys.executable,'build.py'],check=True)
-out='Astra_Showcase_Draft.mp4'
+out='Astra_Showcase_v2.mp4'
 command=ff('-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r',fps,'-i','-', '-i',opening,'-i',work/'voice.wav',
     '-filter_complex','[0:v]fps=24,format=yuv420p[v];[1:v][1:a][v][2:a]concat=n=2:v=1:a=1[video][audio]',
     '-map','[video]','-map','[audio]','-c:v','libx264','-threads','5','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-movflags','+faststart',out)

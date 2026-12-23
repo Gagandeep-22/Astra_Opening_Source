@@ -5,7 +5,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 S=48000
-lines=[('Achird','Zeno, what did Astra six point three help us build?'),('Leda','Well, for starters... this!'),('Achird','Wait...'),('Achird','You have a SIDE?!')]
+lines=[('Achird','Zeno, what did six point three Astra help us build?'),('Leda','Well, for starters... this!'),('Achird','Wait...'),('Achird','You have a SIDE?!')]
 lines += [
  ('Leda','Your turn.'),
  ('Achird','Finally!'),
@@ -34,9 +34,13 @@ for i,(voice,line) in enumerate(lines):
    raw=r.candidates[0].content.parts[0].inline_data.data
    with wave.open(str(temp),'wb') as w:w.setparams((1,2,24000,0,'NONE',''));w.writeframes(raw)
   else:
+   from local_voice import flite, windows_voice
    source=root/'line.txt'
    source.write_text(spoken,encoding='utf8')
-   sp.run(['ffmpeg','-y','-loglevel','error','-f','lavfi','-i',f"flite=textfile={source.as_posix()}:voice={speaker}",str(temp)],check=True)
+   if not flite:
+    windows_voice('Z' if speaker=='slt' else 'O',source,temp)
+   else:
+    sp.run(['ffmpeg','-y','-loglevel','error','-f','lavfi','-i',f"flite=textfile={source.as_posix()}:voice={speaker}",str(temp)],check=True)
    source.unlink()
   temp.replace(p)
  sr,x=wavfile.read(p);x=resample_poly(x.astype(float),S,sr);x/=max(abs(x))
