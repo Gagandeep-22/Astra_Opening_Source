@@ -69,7 +69,7 @@ for(let i=0;i<Math.ceil(end*24);i++){
  const sweep=668-520*progress
  if(progress<1){
   g.save();g.beginPath();g.rect(0,0,640,sweep);g.clip()
-  sprite(obs,375-15*react,410+(t<stop?1.2*Math.sin(37*t):0)-15*Math.sin(pi*react),464)
+  sprite(obs,375-15*react,410-15*Math.sin(pi*react),464)
   g.restore()
  }
  if(progress>0){
@@ -84,7 +84,19 @@ for(let i=0;i<Math.ceil(end*24);i++){
   const idx=Math.min(53,pose-1),j=idx%9
   g.save();g.beginPath();g.rect(0,sweep,685,720-sweep);g.clip()
   for(let k=1;k<=9;k++)oval(562,632,10*k,1.55*k,'rgba(61,29,97,'+(.014*ease((t-landing+.42)/.42))+')')
-  g.drawImage(poses[Math.floor(idx/9)],j%3*512,Math.floor(j/3)*512,512,512,166,151,534,534)
+  // Once seated, keep the same curls and silhouette through the punchline.
+  // The earlier Blender frames still animate the laptop landing and reaction.
+  if(t>=joke){
+   g.drawImage(poses[5],0,0,512,512,166,151,534,534)
+   const scale=534/512, offset=[-1,-1,0,0,1,1,2,2,3,3,3,3][idx-42]
+   g.beginPath()
+   g.ellipse(166+205*scale,151+248*scale,35*scale,19*scale,0,0,2*pi)
+   g.clip()
+   g.drawImage(poses[Math.floor(idx/9)],j%3*512+165+offset,Math.floor(j/3)*512+224,
+               80,48,166+165*scale,151+224*scale,80*scale,48*scale)
+  }else{
+   g.drawImage(poses[Math.floor(idx/9)],j%3*512,Math.floor(j/3)*512,512,512,166,151,534,534)
+  }
   g.restore()
  }
  if(progress>0&&progress<1){

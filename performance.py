@@ -1,7 +1,7 @@
 """Acting cues are indexed by dialogue line, independent of the voice or its speed."""
 from functools import lru_cache
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import map_coordinates, maximum_filter
 
 # Left letter = Obscure, right = Zeno. Calm, Question, Surprise, Joy, Wry, Concern.
@@ -89,7 +89,7 @@ def eyes(mood,blink):
     for sign,cx,cy in [(-1,65,44),(1,143,40)]:
         dx=x-cx
         dy=y-cy+dx*.06
-        mask=np.clip((39-abs(dx))/9,0,1)*np.clip((31-abs(dy))/10,0,1)
+        mask=np.clip(4*(1-(dx/37)**2-(dy/24)**2),0,1)
         if blink:
             continue
         else:
@@ -110,12 +110,21 @@ def eyes(mood,blink):
             d.line([(cx+i,round(cy-i*.06+4*(1-(i/29)**2))) for i in range(-29,30)],'#472731',5)
     return im
 
+# A full Blender pose per syllable also changes the curls, clothes and laptop.
+# Anchor to frame 46, aligning the mouth poses by the centre of the moustache.
+seated=sheet.crop((0,0,512,512))
+lip_mask=Image.new('L',(80,48))
+ImageDraw.Draw(lip_mask).ellipse((4,4,75,43),fill=255)
+lip_mask=lip_mask.filter(ImageFilter.GaussianBlur(2))
+
 def obscure(mood,level,blink):
     idle=5 if mood in 'DQ' else 6
     tile=[idle,4,7,1,0][level]
     if mood=='S' and not level:tile=1
     x,y=512*(tile%3),512*(tile//3)
-    im=sheet.crop((x,y,x+512,y+512))
+    x+=[0,1,1,2,2,3,3,3,3][tile]
+    im=seated.copy()
+    im.paste(sheet.crop((165+x,224+y,245+x,272+y)),(165,224),lip_mask)
     im.paste(eyes(mood,blink),(100,163))
     return im
 

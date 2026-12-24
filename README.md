@@ -23,7 +23,7 @@ The default Gemini build uses YouTube 4K (3840 × 2160). Offline previews defaul
     uv run episode.py --height 2160 --check
     uv run episode.py --height 2160
 
-The first command tests every cue at 4K and saves small review images. The second writes Astra_Showcase_v6_2160p.mp4. The renderer draws text, diagrams and layout at the output size. Character sprites scale from the original Blender frames and retain the detail available in those assets. The opening has a separate cache for each size. Rendering 4K takes longer than 720p. Close the previous video in your player before rebuilding on Windows.
+The first command tests every cue at 4K and saves small review images. The second writes Astra_Showcase_v7_2160p.mp4. The renderer draws text, diagrams and layout at the output size. Character sprites scale from the original Blender frames and retain the detail available in those assets. The opening has a separate cache for each size. Rendering 4K takes longer than 720p. Close the previous video in your player before rebuilding on Windows.
 
 ## Opening only
 
@@ -33,7 +33,7 @@ The opening defaults to offline voices. Edit spoken lines in audio.py and speech
 
 ## Obscure reveal
 
-The standard build outputs Astra_Opening_v6.mp4 and needs no Blender installation. It retains Zeno's original turn, then plays the new reveal after "Your turn." The dialogue durations drive the reveal, landing, and reaction cues. Mouth poses are approximate.
+The standard build outputs Astra_Opening_v7.mp4 and needs no Blender installation. It retains Zeno's original turn, then plays the new reveal after "Your turn." The dialogue durations drive the reveal, landing, and reaction cues. Mouth poses are approximate.
 
 The optional editable scene Obscure_Astra.blend uses frames 1–54 at 12 fps. Render the 512 × 512 transparent PNG sequence to motion/ and run `node pack.cjs motion` to refresh the six WebP sheets before rebuilding. Keep the filename format 0001.png through 0054.png. The 24 fps compositor holds each Blender pose for two frames during the laptop movement.
 
@@ -44,7 +44,7 @@ In PowerShell at the repository root, with Node.js, FFmpeg, Python and uv instal
     npm.cmd install
     uv run episode.py
 
-This writes Astra_Showcase_v6.mp4. The renderer uses the existing Astra_Opening_v6.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The draft command never calls Gemini.
+This writes Astra_Showcase_v7.mp4. The renderer uses the existing Astra_Opening_v7.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The draft command never calls Gemini.
 
 Edit dialogue.txt to change speech and captions together. Scene headers contain the animation key, display title and source. Keep the scene order and line counts when revising wording because visual cues use line indices. The estimated chapter times assume a 21-second opening. The additional scenes use 12 animation frames per second held at 24 fps.
 

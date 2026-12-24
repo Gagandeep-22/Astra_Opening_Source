@@ -163,8 +163,7 @@ for i in range(25): oval(39+i%5*16,138+i//5*16,2,2,'#bda5df')
 sky=gradient(820,360,(26,23,63),(99,64,139))
 def host(side,x,y,w,t,mood,level=0,accent=0):
     blink=round(t*fps)%(53 if side=='O' else 47)==(32 if side=='O' else 16)
-    if side=='Z':y+=6*sin(t*3)
-    y-=3*min(1,level)+accent*6
+    if side=='Z':y+=6*sin(t*3)-3*min(1,level)-accent*6
     im=sprite(side,mood,level,blink,xy(w,w))
     frame.paste(im,xy(x-w/2,y-w/2),im)
     if accent and mood in 'SQ':
@@ -408,9 +407,9 @@ if args.check:
     sys.exit()
 if not opening.exists():
     sp.run([sys.executable,'build.py','--height',str(HEIGHT)],check=True)
-out=Path('Astra_Showcase_Final.mp4' if final else 'Astra_Showcase_v6.mp4')
+out=Path('Astra_Showcase_Final.mp4' if final else 'Astra_Showcase_v7.mp4')
 if not final and HEIGHT!=720:
-    out=Path(f'Astra_Showcase_v6_{HEIGHT}p.mp4')
+    out=Path(f'Astra_Showcase_v7_{HEIGHT}p.mp4')
 temp=out.with_suffix('.partial.mp4')
 command=ff('-f','rawvideo','-pix_fmt','rgb24','-s',size,'-r',fps,'-i','-', '-i',opening,'-i',work/'voice.wav',
     '-filter_complex','[0:v]fps=24,format=yuv420p[v];[1:v][1:a][v][2:a]concat=n=2:v=1:a=1[video][audio]',
