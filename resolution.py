@@ -15,7 +15,7 @@ def settings(episode=False):
     args = parser.parse_args()
     height = args.height or (FINAL_HEIGHT if args.gemini else 720)
     width = SIZES[height]
-    name = 'Astra_Opening_Gemini' if args.gemini else 'Astra_Opening_v4'
+    name = 'Astra_Opening_Gemini' if args.gemini else 'Astra_Opening_v6'
     suffix = '' if height == 720 else f'_{height}p'
     print(f'Canvas {width}x{height}, 24 fps, {"Gemini" if args.gemini else "offline"}', flush=True)
     return args, width, height, Path(name + suffix + '.mp4')

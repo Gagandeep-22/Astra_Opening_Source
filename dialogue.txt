@@ -5,46 +5,46 @@ Z Someone used Astra to rebuild a place in 3D that burned down in 1966.
 O Wait. What?
 Z Hold that thought. First, I need you to deliver a bowl of soup.
 O I finally put my laptop down, and now I have a job?
-#ramen|Midnight Ramen|Rishi Kenchannavar  /  YC Astra Games
+#ramen|Midnight Ramen|Game creator Rishi Kenchannavar  /  YC Astra Games
 Z You're driving through Tokyo at night. It's raining. You have to beat the last train.
 O Easy. Floor it.
 Z You just spilled the broth.
 O You could have mentioned the soup was in the car!
-Z That's the idea behind Midnight Ramen. Try taking this corner.
+Z That's the twist game creator Rishi Kenchannavar put into Midnight Ramen. Try taking this corner.
 O If I brake early, I can turn smoothly, but the train gets ahead.
 Z Exactly. One little rule changes how you drive.
-#rain|Formula Drip|Katherine Bernstein  /  YC Astra Games
+#rain|Formula Drip|Game creator Katherine Bernstein  /  YC Astra Games
 O Can I at least get out of the rain?
 Z Look at the window. Pick a raindrop.
 O The one on the left. Why?
-Z Katherine Bernstein turned that childhood game into Formula Drip. Two drops race across a car window.
+Z Game creator Katherine Bernstein turned that childhood game into Formula Drip. Two drops race across a car window.
 O Come on, lefty! You've trained your whole life for this!
 Z That's about twelve seconds.
 O And what a career. So what did Astra actually contribute?
 Z These are projects from the Astra Games showcase. The creators used Astra to help build playable games. How about one where you design the road?
-#bridge|Bridge-e-oo|Aarav Iyer  /  YC Astra Games
+#bridge|Bridge-e-oo|Game creator Aarav Iyer  /  YC Astra Games
 O Finally. A nice straight road. No corners. No spilled soup.
 Z Just one tiny gap.
 O That's a canyon.
-Z In Aarav Iyer's game, you have a budget to build a bridge. Then you get to see if it can carry traffic.
+Z Game creator Aarav Iyer gives you a budget to build a bridge. Then you get to see if it can carry traffic.
 O I'll test mine with a bicycle.
 Z How about a school bus?
 O Suddenly I'm very interested in structural engineering.
-#plans|Sutro Baths|Sharif Shameem  /  YC Astra Games
+#plans|Sutro Baths|Lexica founder Sharif Shameem  /  YC Astra Games
 O Speaking of buildings, where was that one you mentioned?
 Z San Francisco. The Sutro Baths had seven swimming pools. Demolition was already underway when a fire destroyed the complex in 1966.
 O So how do you model a place you can't walk into?
-Z Sharif Shameem says Astra found historic plans and hundreds of old photographs for his Blender reconstruction.
+Z Sharif Shameem, the founder of Lexica, says Astra found historic plans and hundreds of old photographs for his Blender reconstruction.
 #hall|Reading the evidence|Sutro Baths  /  Reconstruction study
 Z Imagine you have this floor plan. You can place the walls and the pools. How tall is the roof?
 O I can't tell from above. Do we have a picture from inside?
 Z Look at the roof supports. A photo gives us a clue about the height and shape.
 O But if a corner never shows up in a photo, we're guessing.
 Z Right. A convincing render can still contain uncertain details.
-#sun|Temple of Light|Bartosz Kotrys  /  YC Astra Games
+#sun|Temple of Light|Quesma engineer Bartosz Kotrys  /  YC Astra Games
 Z Now watch the shadow. In Temple of Light, you can move the sun through the day of the winter solstice.
 O Same building, completely different mood.
-Z Bartosz Kotrys built that scene with Astra and Three.js. You can even strike a gong.
+Z Bartosz Kotrys, an engineer at Quesma, built that scene with Astra and Three.js. You can even strike a gong.
 O Hang on. Can Astra actually hear things too?
 #court|One camera, one rally|Our illustration  /  OpenAI’s synthetic rally demo
 Z Let's try a little experiment. Watch the ball.

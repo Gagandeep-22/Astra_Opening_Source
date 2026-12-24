@@ -1,5 +1,5 @@
 const {createCanvas,loadImage}=require('@napi-rs/canvas'),fs=require('fs'),{once}=require('events')
-const {a,b,hit,turn,stop,wait,side,back,cue,reveal,landing,relief,joke,end}=require('./timing.json')
+const {lips,a,b,hit,turn,stop,wait,side,back,cue,reveal,landing,relief,joke,end}=require('./timing.json')
 const width=Number(process.env.ASTRA_WIDTH||1280), height=Number(process.env.ASTRA_HEIGHT||720)
 const C=createCanvas(width,height),g=C.getContext('2d'),pi=Math.PI
 g.scale(width/1280,height/720)
@@ -10,6 +10,35 @@ function oval(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi)
 function text(v,x,y,size,c){g.font='bold '+size+'px Nunito, sans-serif';g.fillStyle=c;g.textAlign='center';g.fillText(v,x,y)}
 function star(x,y,r,c){g.save();g.translate(x,y);g.fillStyle=c;g.beginPath();for(let i=0;i<4;i++){g.rotate(pi/2);g.lineTo(r,0);g.quadraticCurveTo(0,0,0,r)}g.fill();g.restore()}
 function sprite(im,x,y,h){g.drawImage(im,x-h*im.width/im.height/2,y-h/2,h*im.width/im.height,h)}
+// Local coordinates follow the original tilted 2D visor and the front-facing Blender pose.
+function speak(x,y,angle,level,flat){
+ g.save()
+ g.translate(x,y)
+ g.rotate(angle)
+ g.fillStyle=flat?'#160f22':'#302642'
+ g.beginPath()
+ g.roundRect(-20,-14,40,28,6)
+ g.fill()
+ const pink=flat?'#f46f9f':'#ff54cf'
+ if(!level){
+  g.strokeStyle=pink
+  g.lineCap='round'
+  g.lineWidth=4
+  g.beginPath()
+  g.moveTo(-13,-2)
+  g.quadraticCurveTo(0,7,13,-2)
+  g.stroke()
+ }else if(level===3){
+  oval(0,0,10,9,pink)
+ }else{
+  const w=[0,10,14,10,17][level], h=[0,7,13,18,22][level]
+  g.beginPath()
+  g.ellipse(0,-h*.44,w,h,0,0,pi)
+  g.fillStyle=pink
+  g.fill()
+ }
+ g.restore()
+}
 function bubble(str,x,y,who,t){
  g.save();g.font='bold 36px Nunito, sans-serif';let w=g.measureText(str).width+74
  g.translate(x,y+9*(1-ease(t*8)));let c=who?'#6137a2':'#302049';g.fillStyle=c
@@ -71,18 +100,22 @@ for(let i=0;i<Math.ceil(end*24);i++){
  if(t<stop)for(let j=0;j<3;j++){let v=(t*3+j*.24)%1;g.globalAlpha=Math.sin(pi*v);g.fillStyle='#9d68ce';g.fillRect(546+j*14,518-24*v-j*8,8,4)}g.globalAlpha=1
  let f=t<stop?1+(t-turn)*24:t<back?29+15*(t-stop)/(back-stop):45+(t-back)*24
  f=Math.max(1,Math.min(84,Math.round(f)))
- if(rev<1){g.save();g.beginPath();g.rect(X-240,Y-215+430*rev,480,430*(1-rev));g.clip();sprite(zen,X,Y+bob,398);g.restore()}
+ if(rev<1){g.save();g.beginPath();g.rect(X-240,Y-215+430*rev,480,430*(1-rev));g.clip();sprite(zen,X,Y+bob,398)
+ if(t>=b && t<turn)speak(X+4,Y+bob-7,.14,lips[0][Math.floor((t-b)*24)],true)
+ g.restore()}
  if(rev>0){
  g.save();if(rev<1){g.beginPath();g.rect(X-260,Y-215,520,430*rev);g.clip()}
  if(t>=cue){
   // Zeno gestures toward Obscure, then follows his reaction.
-  const sequence=[[cue,84],[reveal,58],[reveal+.6,47],[landing,45],[relief,55],[joke,74],[end-1,81],[end-.45,66],[end,76]]
+  const sequence=[[cue,84],[reveal-.42,84],[reveal,58],[reveal+.6,47],[landing,45],[relief,55],[joke,74],[end-1,81],[end-.45,66],[end,76]]
   let i=1
   while(i<sequence.length-1&&sequence[i][0]<t)i++
   const [l,m]=sequence[i-1],[r,n]=sequence[i]
   f=Math.round(m+(n-m)*ease((t-l)/(r-l)))
  }
- sprite(z[f-1],X,Y+10+(t>cue?6*Math.sin(3*(t-cue)):0)+(t>=stop&&t<back?4*Math.sin(pi*(t-stop)/(back-stop)):0),500);g.restore()}
+ sprite(z[f-1],X,Y+10+(t>cue?6*Math.sin(3*(t-cue)):0)+(t>=stop&&t<back?4*Math.sin(pi*(t-stop)/(back-stop)):0),500)
+ if(t>=cue && t<reveal-.42)speak(X,Y-11+6*Math.sin(3*(t-cue)),0,lips[1][Math.floor((t-cue)*24)],false)
+ g.restore()}
  if(Math.abs(s)<.54){
  let k=Math.sin(pi*ease((s+.54)/1.08))
  for(let j=0;j<18;j++){let angle=j*2.4+.5*s,r=149+(s+.54)*118+23*Math.sin(j*7)

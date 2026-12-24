@@ -23,7 +23,7 @@ The default Gemini build uses YouTube 4K (3840 × 2160). Offline previews defaul
     uv run episode.py --height 2160 --check
     uv run episode.py --height 2160
 
-The first command tests every cue at 4K and saves small review images. The second writes Astra_Showcase_v5_2160p.mp4. The renderer draws text, diagrams and layout at the output size. Character sprites scale from the original Blender frames and retain the detail available in those assets. The opening has a separate cache for each size. Rendering 4K takes longer than 720p. Close the previous video in your player before rebuilding on Windows.
+The first command tests every cue at 4K and saves small review images. The second writes Astra_Showcase_v6_2160p.mp4. The renderer draws text, diagrams and layout at the output size. Character sprites scale from the original Blender frames and retain the detail available in those assets. The opening has a separate cache for each size. Rendering 4K takes longer than 720p. Close the previous video in your player before rebuilding on Windows.
 
 ## Opening only
 
@@ -33,7 +33,7 @@ The opening defaults to offline voices. Edit spoken lines in audio.py and speech
 
 ## Obscure reveal
 
-The standard build outputs Astra_Opening_v4.mp4 and needs no Blender installation. It retains Zeno's original turn, then plays the new reveal after "Your turn." The dialogue durations drive the reveal, landing, and reaction cues. Mouth poses are approximate.
+The standard build outputs Astra_Opening_v6.mp4 and needs no Blender installation. It retains Zeno's original turn, then plays the new reveal after "Your turn." The dialogue durations drive the reveal, landing, and reaction cues. Mouth poses are approximate.
 
 The optional editable scene Obscure_Astra.blend uses frames 1–54 at 12 fps. Render the 512 × 512 transparent PNG sequence to motion/ and run `node pack.cjs motion` to refresh the six WebP sheets before rebuilding. Keep the filename format 0001.png through 0054.png. The 24 fps compositor holds each Blender pose for two frames during the laptop movement.
 
@@ -44,7 +44,7 @@ In PowerShell at the repository root, with Node.js, FFmpeg, Python and uv instal
     npm.cmd install
     uv run episode.py
 
-This writes Astra_Showcase_v5.mp4. The renderer uses the existing Astra_Opening_v4.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The draft command never calls Gemini.
+This writes Astra_Showcase_v6.mp4. The renderer uses the existing Astra_Opening_v6.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The draft command never calls Gemini.
 
 Edit dialogue.txt to change speech and captions together. Scene headers contain the animation key, display title and source. Keep the scene order and line counts when revising wording because visual cues use line indices. The estimated chapter times assume a 21-second opening. The additional scenes use 12 animation frames per second held at 24 fps.
 
@@ -77,13 +77,14 @@ Review times below refer to the local Flite draft. Other voices may change the t
 
 | Time | What to check | Evidence and scope |
 | --- | --- | --- |
-| 0:40–1:57 | Game titles, credits and mechanics | The [YC gallery](https://astra-games.ycombinator.com/) and the three game listings above attribute these projects to their creators. The scenes dramatize each premise. |
-| 1:58–3:00 | Historical and 3D scenes | The National Park Service documents the pool count, fire and demolition. Shameem reports how Astra located research material. Kotrys reports his use of Three.js. |
-| 3:00–3:54 | Rally, sound and overhead review | OpenAI describes a synthetic rally, a single camera angle and an estimated 3D trajectory. The close call is our own example. [ITF Rules of Tennis 2026, Rule 12](https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf#page=10) governs contact with the relevant line. The 12× inset enlarges our simulated contact mark. |
-| 3:54–5:37 | Label, graphics and engineering | OpenAI attributes the fast label example to Higgsfield and the chip feedback to AMD. The shader translator is an early tester report. [Apple's fragment shader documentation](https://developer.apple.com/documentation/scenekit/scnprogram/fragmentfunctionname) supports the explanation of pixel color. The mounting plate illustrates a documented capability. |
-| 5:37–6:52 | Persistent mode and video walkthrough | The shader repair is hypothetical. The unsolicited explanation video is a tester's account in the launch article. |
-| 6:52–7:39 | Benchmark and launch access | KernelGen 1P rose from 60.8% to 76.5% in OpenAI's evaluation. The announcement explicitly associates the 24-hour allowance with a separate math evaluation, so this cut omits a time limit for KernelGen. Access refers to launch announcements. |
-| 7:39–8:23 | Production credit and callback | The production credit acknowledges assistance with this episode. The imaginary replay and ramen finish are original jokes. |
+| 0:40–2:00 | Game titles, credits and mechanics | The [YC gallery](https://astra-games.ycombinator.com/) and the three game listings above attribute these projects to their creators. The scenes dramatize each premise. |
+| 2:00–3:05 | Historical and 3D scenes | The National Park Service documents the pool count, fire and demolition. Shameem reports how Astra located research material. Kotrys reports his use of Three.js. |
+| 3:05–4:00 | Rally, sound and overhead review | OpenAI describes a synthetic rally, a single camera angle and an estimated 3D trajectory. The close call is our own example. [ITF Rules of Tennis 2026, Rule 12](https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf#page=10) governs contact with the relevant line. The 12× inset enlarges our simulated contact mark. |
+| 4:00–5:43 | Label, graphics and engineering | OpenAI attributes the fast label example to Higgsfield and the chip feedback to AMD. The shader translator is an early tester report. [Apple's fragment shader documentation](https://developer.apple.com/documentation/scenekit/scnprogram/fragmentfunctionname) supports the explanation of pixel color. The mounting plate illustrates a documented capability. |
+| 5:43–6:58 | Persistent mode and video walkthrough | The shader repair is hypothetical. The unsolicited explanation video is a tester's account in the launch article. |
+| 6:58–7:44 | Benchmark and launch access | KernelGen 1P rose from 60.8% to 76.5% in OpenAI's evaluation. The announcement explicitly associates the 24-hour allowance with a separate math evaluation, so this cut omits a time limit for KernelGen. Access refers to launch announcements. |
+| 7:44–8:27 | Production credit and callback | The production credit acknowledges assistance with this episode. The imaginary replay and ramen finish are original jokes. |
+| 8:27–8:35 | Subscribe | Add the channel element over the centre circle in YouTube Studio. |
 
 
 ## Fourth cut review
@@ -98,4 +99,10 @@ The seven-pool schematic and the moving interior are original explanatory illust
 
 The preview uses the original transformation, host designs and dialogue. The shared drawing functions in episode.py scale illustrations.py and sutro.py to the requested output resolution. Keep all three files together. Scene keys and dialogue cue numbers drive changes such as the bus crossing, slow label replay, tennis review and mirrored skyline. The skyline, can design, hardware layout and story details are original teaching illustrations.
 
-Use the existing final build command after pulling main. The narration cache keys have not changed. A build with all the voice takes already saved uses no new Gemini requests. New visual renders still need processing time.
+## V6 performance and end screen
+
+Five revised lines introduce the project creators. The game credits follow the YC gallery. [Sharif Shameem’s bio](https://sharif.io/) confirms that he founded Lexica. [Quesma’s team page](https://quesma.com/about/) lists Bartosz Kotrys as an engineer. With a complete V5 voice cache and the same model and voice settings, only those five lines need new Gemini takes.
+
+Keep performance.py and speech_motion.py alongside episode.py. Each pair in CUES controls Obscure and Zeno in that order, one pair per line. Mouth openings follow the volume of each individual speech recording. The opening also uses this data for Zeno’s two lines. This is approximate speech animation, without phoneme recognition.
+
+The eight-second end card follows the farewell. In YouTube Studio add a Subscribe end screen element for the last eight seconds and centre it on the circular code badge. The animation itself cannot create a clickable subscription link.

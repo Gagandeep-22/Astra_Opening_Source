@@ -45,8 +45,10 @@ landing=reveal+31/12
 relief=landing+.38
 joke=relief+d[5]+.23
 end=joke+d[6]+.84
-json.dump(dict(a=a,b=b,hit=hit,turn=turn,stop=stop,wait=wait,side=side,back=back,cue=cue,reveal=reveal,landing=landing,relief=relief,joke=joke,end=end),open('timing.json','w'))
-print(d,open('timing.json').read())
+from speech_motion import openings
+lips=[openings(clips[i],S//24) for i in (1,4)]
+json.dump(dict(lips=lips,a=a,b=b,hit=hit,turn=turn,stop=stop,wait=wait,side=side,back=back,cue=cue,reveal=reveal,landing=landing,relief=relief,joke=joke,end=end),open('timing.json','w'))
+print('Opening duration',round(end,2))
 mix=np.zeros(int(S*end))
 def put(t,v):
  i=round(S*t);mix[i:i+len(v)]+=v

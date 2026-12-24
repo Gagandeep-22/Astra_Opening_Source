@@ -75,6 +75,9 @@ def talk(who,line):
     v=resample_poly(v[max(0,i[0]-500):i[-1]+700],48000,sr)
     return v*.78/abs(v).max()
 
+from performance import moods, sprite
+from speech_motion import openings
+jaws={}
 fps=12
 S=48000
 N=S//fps
@@ -90,10 +93,13 @@ for row in Path('dialogue.txt').read_text(encoding='utf8').splitlines():
     elif row:
         who,line=row.split(' ',1)
         clip=talk(who,line)
+        jaws[f]=openings(clip,N)
         dur=ceil(len(clip)/N)
         lines.append((f,dur,who,line,clip))
         f+=dur+4
-f+=18
+card_start=f
+print('subscribe',round(f/fps+opening_duration,1))
+f+=8*fps
 print('end',f/fps+opening_duration)
 if args.time: sys.exit()
 mix=np.zeros(f*N,dtype=np.float32)
@@ -155,20 +161,44 @@ oval(1160,54,240,234,'#eee7fc')
 oval(280,710,600,172,'#dfd2f1')
 for i in range(25): oval(39+i%5*16,138+i//5*16,2,2,'#bda5df')
 sky=gradient(820,360,(26,23,63),(99,64,139))
-sheet=Image.open('reveal/pose5.webp').convert('RGBA')
-obs=[sheet.crop((512*(i%3),512*(i//3),512*(i%3+1),512*(i//3+1))) for i in range(9)]
-zen=[Image.open('turn/zeno_%04d.png'%i).convert('RGBA') for i in [55,64,70,76,80,84]]
-@lru_cache(180)
-def sprite(side,i,w):
-    return (obs if side=='O' else zen)[i].resize(xy(w,w),Image.Resampling.LANCZOS)
-def host(side,x,y,w,t,speaking):
-    if side=='O':
-        i=[8,0,2,1,3,4,6,2][int(t*9)%8] if speaking else 8
-    else:
-        i=round(2.5+2.5*sin(t*(2 if speaking else .7)))
-        y+=7*sin(t*3)
-    im=sprite(side,i,w)
+def host(side,x,y,w,t,mood,level=0,accent=0):
+    blink=round(t*fps)%(53 if side=='O' else 47)==(32 if side=='O' else 16)
+    if side=='Z':y+=6*sin(t*3)
+    y-=3*min(1,level)+accent*6
+    im=sprite(side,mood,level,blink,xy(w,w))
     frame.paste(im,xy(x-w/2,y-w/2),im)
+    if accent and mood in 'SQ':
+        mark='!' if mood=='S' else '?'
+        label(x+w*(.25 if side=='O' else -.26),y-w*.34-accent*6,mark,round(w*.15),plum)
+
+def subscribe(t):
+    global frame,d
+    frame=bg.copy()
+    d=ImageDraw.Draw(frame)
+    for x,y,r in [(145,147,12),(324,186,7),(997,165,14),(1125,106,7),
+                  (443,326,11),(848,396,9),(171,538,8),(1105,548,12)]:
+        a=r*(1+.25*sin(t*3+x))
+        poly([(x,y-a*1.6),(x+a*.3,y-a*.3),(x+a,y),(x+a*.3,y+a*.3),
+              (x,y+a*1.6),(x-a*.3,y+a*.3),(x-a,y),(x-a*.3,y-a*.3)],plum if r>10 else '#ea77ae')
+    label(640,92,'Learn With Obscure',62,ink)
+    label(640,162,'What should we explore next?',26,plum)
+    for side,x in [('O',280),('Z',1000)]:
+        oval(x,506,102,9,'#cebfe7')
+        host(side,x,352,382,t,'W' if (side=='Z' and .6<t<1.35) else 'J')
+    # Centre the YouTube Studio channel element over this medallion.
+    for r,c in [(129,'#dcd0f5'),(120,white),(110,plum),(102,ink)]:
+        oval(640,351,r,r,c)
+    for i in range(3):
+        a=t*.6+i*2*pi/3
+        oval(640+125*cos(a),351+125*sin(a),6,6,[pink,aqua,gold][i])
+    label(640,348,'</>',68,white)
+    y=559+10*(1-ease(t*2))
+    box(468,y+6,344,82,'#522983',41)
+    box(468,y,344,82,plum,41)
+    poly([(509,y+28),(509,y+54),(531,y+41)],white)
+    label(661,y+41,'SUBSCRIBE',34)
+    return frame
+
 @lru_cache(None)
 def wrap(s,width,sz):
     rows=['']
@@ -308,13 +338,14 @@ def art(k,t,j,u,p):
             line([(x,247),(x,353)],pink,4)
 def render(index,fr):
     global frame,d
+    if fr>=card_start:return subscribe((fr-card_start)/fps)
     k,title,source,start,lines=scenes[index]
-    stop=scenes[index+1][3] if index+1<len(scenes) else f
+    stop=scenes[index+1][3] if index+1<len(scenes) else card_start
     t=(fr-start)/fps
     j=max([i for i,l in enumerate(lines) if l[0]<=fr] or [0])
     at,dur,who,s,clip=lines[j]
     u=(fr-at)/dur
-    speaking=0<=u<1 and abs(clip[(fr-at)*N:(fr-at+1)*N]).max()>.06
+    level=jaws[at][fr-at] if 0<=u<1 else 0
     frame=bg.copy()
     d=ImageDraw.Draw(frame)
     stage=k in ('hook','outro','bye')
@@ -348,10 +379,12 @@ def render(index,fr):
         xs=[109,1167]
         y=392
         w=248
-    for side,x in zip('OZ',xs):
-        active=who==side and speaking
+    for side,x,mood in zip('OZ',xs,moods(k,j)):
+        accent=sin(pi*(fr-at)/10) if at<fr<at+10 else 0
         oval(x,y+w*.4,w*.27,w*.026,'#cabce0')
-        host(side,x,y-(4 if active else 0),w,t,active)
+        host(side,x,y,w,fr/fps,mood,level if who==side else 0,accent)
+        if k=='hook' and j<2:
+            label(x,146,'Obscure  /  Host' if side=='O' else 'Zeno Sensei  /  AI co-host',17,ink)
     box(82,565,1116,125,white,28)
     x=189 if who=='O' else 1091
     box(x-85,546,170,40,plum if who=='Z' else ink,20)
@@ -362,11 +395,11 @@ def render(index,fr):
     for i,r in enumerate(rows):
         label(640,633+(i-(len(rows)-1)/2)*(size+4),r,size,ink)
     box(0,714,1280*(fr-start)/(stop-start),6,plum)
-    if fr>f-15:frame=Image.blend(frame,bg,ease((fr-f+15)/14))
     return frame
 mask=Image.new('L',sky.size)
 ImageDraw.Draw(mask).rounded_rectangle((0,0,sky.width-1,sky.height-1),px(24),255)
 if args.check:
+    render(len(scenes)-1,card_start+fps).resize((480,270)).save(work/"subscribe.jpg")
     for i,(*_,lines) in enumerate(scenes):
         for j,(at,*_) in enumerate(lines):
             im=render(i,at+4)
@@ -375,9 +408,9 @@ if args.check:
     sys.exit()
 if not opening.exists():
     sp.run([sys.executable,'build.py','--height',str(HEIGHT)],check=True)
-out=Path('Astra_Showcase_Final.mp4' if final else 'Astra_Showcase_v5.mp4')
+out=Path('Astra_Showcase_Final.mp4' if final else 'Astra_Showcase_v6.mp4')
 if not final and HEIGHT!=720:
-    out=Path(f'Astra_Showcase_v5_{HEIGHT}p.mp4')
+    out=Path(f'Astra_Showcase_v6_{HEIGHT}p.mp4')
 temp=out.with_suffix('.partial.mp4')
 command=ff('-f','rawvideo','-pix_fmt','rgb24','-s',size,'-r',fps,'-i','-', '-i',opening,'-i',work/'voice.wav',
     '-filter_complex','[0:v]fps=24,format=yuv420p[v];[1:v][1:a][v][2:a]concat=n=2:v=1:a=1[video][audio]',
