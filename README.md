@@ -23,7 +23,7 @@ The default Gemini build uses YouTube 4K (3840 × 2160). Offline previews defaul
     uv run episode.py --height 2160 --check
     uv run episode.py --height 2160
 
-The first command tests every cue at 4K and saves small review images. The second writes Astra_Showcase_v4_2160p.mp4. The renderer draws text, diagrams and layout at the output size. Character sprites scale from the original Blender frames and retain the detail available in those assets. The opening has a separate cache for each size. Rendering 4K takes longer than 720p. Close the previous video in your player before rebuilding on Windows.
+The first command tests every cue at 4K and saves small review images. The second writes Astra_Showcase_v5_2160p.mp4. The renderer draws text, diagrams and layout at the output size. Character sprites scale from the original Blender frames and retain the detail available in those assets. The opening has a separate cache for each size. Rendering 4K takes longer than 720p. Close the previous video in your player before rebuilding on Windows.
 
 ## Opening only
 
@@ -44,7 +44,7 @@ In PowerShell at the repository root, with Node.js, FFmpeg, Python and uv instal
     npm.cmd install
     uv run episode.py
 
-This writes Astra_Showcase_v4.mp4. The renderer uses the existing Astra_Opening_v4.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The draft command never calls Gemini.
+This writes Astra_Showcase_v5.mp4. The renderer uses the existing Astra_Opening_v4.mp4 when present. If missing, it builds the opening first. Rebuild the opening manually after editing its source. The draft command never calls Gemini.
 
 Edit dialogue.txt to change speech and captions together. Scene headers contain the animation key, display title and source. Keep the scene order and line counts when revising wording because visual cues use line indices. The estimated chapter times assume a 21-second opening. The additional scenes use 12 animation frames per second held at 24 fps.
 
@@ -93,3 +93,9 @@ The side replay ends the court at the same baseline as the overhead view. The ba
 ## Sutro Baths interior
 
 The seven-pool schematic and the moving interior are original explanatory illustrations. The plan shows a simplified arrangement to help viewers follow the switch to a view along the hall. The projection in sutro.py uses illustrative proportions. The [historical interior view in the Library of Congress collection](https://tile.loc.gov/storage-services/service/gdc/gdclccn/tm/p9/10/01/33/8/tmp91001338/tmp91001338.pdf#page=10) informed the repeating trusses, glazed roof and galleries. The marked corner is a hypothetical example of incomplete evidence. No measured dimensions or exact historical floor plan are implied.
+
+## Fifth cut artwork
+
+The preview uses the original transformation, host designs and dialogue. The shared drawing functions in episode.py scale illustrations.py and sutro.py to the requested output resolution. Keep all three files together. Scene keys and dialogue cue numbers drive changes such as the bus crossing, slow label replay, tennis review and mirrored skyline. The skyline, can design, hardware layout and story details are original teaching illustrations.
+
+Use the existing final build command after pulling main. The narration cache keys have not changed. A build with all the voice takes already saved uses no new Gemini requests. New visual renders still need processing time.
