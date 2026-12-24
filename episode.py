@@ -353,29 +353,17 @@ def art(k,t,j,u,p):
         box(127,95,566,206,white)
         box(131,99,558,198,night)
         for n in range(7):
-            x=151+n%4*133+(66 if n>=4 else 0)
-            y=118+n//4*87
-            box(x,y,115*ease(t*1.4-n*.25),68,'#297e97',5)
-            for a in range(3):line([(x+9,y+16+a*18),(x+106,y+16+a*18)],aqua,1)
+            x=147+n*76
+            y=121
+            box(x,y,68*ease(t*1.4-n*.25),154,'#297e97',5)
+            if t*1.4-n*.25>=1:
+                for a in range(3):line([(x+16+a*18,y+9),(x+16+a*18,y+145)],aqua,1)
         if j==1:
             box(214,157,392,72,ink,13)
             label(410,193,'1966   /   Fire',33,gold)
     elif k=='hall':
-        for i in reversed(range(8)):
-            scale=1/(1+.32*(i+1-(t*.32)%1))
-            w=470*scale
-            h=210*scale
-            x=410-w
-            y=180+h*.94
-            c=muted if i>2 else white
-            line([(x,y),(x,180-h*.55),(410,180-h),(410+w,180-h*.55),(410+w,y)],c,4)
-            line([(x,180-h*.55),(410+w,180-h*.55)],c,2)
-        poly([(30,360),(342,211),(478,211),(790,360)],'#31869f')
-        for a in range(24):
-            y=211+(a*7+t*16)%150
-            x=410+sin(a*9)*(y-175)*1.55
-            line([(x-24,y),(x+24,y)],aqua,2)
-        label(410,321,['PLAN','INTERIOR PHOTO','ROOFLINE','MISSING DATA','ESTIMATE'][j],20,white)
+        from sutro import bath_hall
+        bath_hall(t,j,u,p,box=box,oval=oval,poly=poly,line=line,label=label)
     elif k=='sun':
         x=90+640*(.5-.5*cos(t*.35))
         oval(x,120-80*sin(x/820*pi),46,46,gold)

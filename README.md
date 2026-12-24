@@ -89,3 +89,7 @@ Review times below refer to the local Flite draft. Other voices may change the t
 ## Fourth cut review
 
 The side replay ends the court at the same baseline as the overhead view. The ball rests above the surface and its orange contact mark overlaps the white paint by one illustration unit. The inset enlarges that same mark. The normal-speed illustration and replay are our own teaching example. The chapter times above apply to the local preview, and will move with the Gemini performances.
+
+## Sutro Baths interior
+
+The seven-pool schematic and the moving interior are original explanatory illustrations. The plan shows a simplified arrangement to help viewers follow the switch to a view along the hall. The projection in sutro.py uses illustrative proportions. The [historical interior view in the Library of Congress collection](https://tile.loc.gov/storage-services/service/gdc/gdclccn/tm/p9/10/01/33/8/tmp91001338/tmp91001338.pdf#page=10) informed the repeating trusses, glazed roof and galleries. The marked corner is a hypothetical example of incomplete evidence. No measured dimensions or exact historical floor plan are implied.
