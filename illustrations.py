@@ -147,7 +147,6 @@ def paint(k,t,j,u,p,*,box,oval,poly,line,label):
                     zoom=ease(u*2.5) if j==1 else 1
                     r+=37*zoom
                     y-=103*zoom
-                L([(x+3*sin(n*.15+i),n) for n in range(0,int(y)+1,3)],mix(c,navy,.4),5)
                 drop(x,y,r,c)
                 if i==2 and j>=2:
                     for n in range(6):
